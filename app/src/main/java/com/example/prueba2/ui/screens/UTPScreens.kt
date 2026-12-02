@@ -38,6 +38,7 @@ import com.example.prueba2.model.*
 import com.example.prueba2.viewmodel.*
 import com.example.prueba2.ui.screens.*
 import kotlinx.coroutines.launch
+import com.example.prueba2.viewmodel.RevisionUTPViewModel
 
 @Composable
 fun PantallaUTP(
@@ -300,12 +301,18 @@ fun PantallaContenido(onVolver: () -> Unit) {
     }
 }
 
-@Composable
-fun PantallaRevision(onVolver: () -> Unit) {
-    val observaciones = remember { mutableStateMapOf<String, String>() }
 
+@Composable
+fun PantallaRevision(
+    onVolver: () -> Unit,
+    nombreUTP: String = "JefaturaUTP",
+    vm: RevisionUTPViewModel =
+        androidx.lifecycle.viewmodel.compose.viewModel()
+) {
     PantallaBase("Revisión y publicación", onVolver) { aviso ->
-        Etiqueta("Contenidos ilustrativos", AmarilloClaro)
+
+        Etiqueta("Contenidos desde MySQL", AmarilloClaro)
+
         Text(
             "Contenidos en revisión",
             style = MaterialTheme.typography.titleLarge,
@@ -313,35 +320,133 @@ fun PantallaRevision(onVolver: () -> Unit) {
             color = AzulOscuro
         )
 
-        listOf(
-            "Matemática · Unidad 1",
-            "Lenguaje · Lectura inicial",
-            "Ciencias · Seres vivos"
-        ).forEach { contenido ->
-            BloqueBlanco {
-                Text(contenido, color = AzulOscuro, fontWeight = FontWeight.Bold)
-                Etiqueta("En revisión (ejemplo)", AmarilloClaro)
-                Text("Este registro es de demostración.", color = Gris, fontSize = 12.sp)
+        if (vm.cargando) {
+            CircularProgressIndicator()
+            Text("Consultando materiales...")
+        }
 
-                OutlinedTextField(
-                    value = observaciones[contenido].orEmpty(),
-                    onValueChange = { observaciones[contenido] = it },
-                    label = { Text("Observaciones UTP") },
-                    minLines = 2,
-                    modifier = Modifier.fillMaxWidth()
+        if (vm.error.isNotBlank()) {
+            Text(
+                vm.error,
+                color = MaterialTheme.colorScheme.error
+            )
+        }
+
+        if (vm.mensaje.isNotBlank()) {
+            Text(
+                vm.mensaje,
+                color = AzulOscuro
+            )
+        }
+
+        OutlinedButton(
+            onClick = { vm.cargarMateriales() },
+            enabled = !vm.cargando && vm.procesandoId == null
+        ) {
+            Text("Actualizar lista")
+        }
+
+        if (!vm.cargando && vm.materiales.isEmpty()
+            && vm.error.isBlank()
+        ) {
+            BloqueBlanco {
+                Text(
+                    "No hay materiales pendientes de revisión o publicación."
+                )
+            }
+        }
+
+        vm.materiales.forEach { material ->
+
+            BloqueBlanco {
+
+                Text(
+                    material.titulo ?: "Material sin título",
+                    color = AzulOscuro,
+                    fontWeight = FontWeight.Bold
                 )
 
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = { aviso(MENSAJE_PENDIENTE) }) {
-                        Text("Aprobar")
-                    }
-                    OutlinedButton(onClick = { aviso(MENSAJE_PENDIENTE) }) {
-                        Text("Rechazar")
+                Etiqueta(
+                    if (material.estado == "EN_REVISION")
+                        "En revisión"
+                    else
+                        "Autorizado",
+                    AmarilloClaro
+                )
+
+                Text(
+                    "Asignatura: ${material.asignatura.orEmpty()}",
+                    color = Gris
+                )
+
+                Text(
+                    "Curso: ${material.curso.orEmpty()}",
+                    color = Gris
+                )
+
+                Text(
+                    "Unidad: ${material.unidad.orEmpty()}",
+                    color = Gris
+                )
+
+                Text(
+                    "OA: ${material.codigoObjetivo.orEmpty()}",
+                    color = Gris
+                )
+
+                Text(
+                    material.objetivoAprendizaje.orEmpty(),
+                    color = AzulOscuro
+                )
+
+                Text(
+                    material.explicacion.orEmpty(),
+                    color = Gris
+                )
+
+                Text(
+                    "Docente: ${material.autor ?: "No indicado"}",
+                    color = Gris,
+                    fontSize = 12.sp
+                )
+
+                if (material.estado == "EN_REVISION") {
+
+                    Button(
+                        onClick = {
+                            vm.autorizar(
+                                material.id,
+                                nombreUTP.ifBlank { "JefaturaUTP" }
+                            )
+                        },
+                        enabled = vm.procesandoId == null
+                    ) {
+                        Text("Autorizar contenido")
                     }
                 }
-                BotonSecundario("Publicar contenido") { aviso(MENSAJE_PENDIENTE) }
-                BotonSecundario("Deshabilitar contenido") { aviso(MENSAJE_PENDIENTE) }
+
+                if (material.estado == "AUTORIZADO") {
+
+                    Text(
+                        "Autorizado por: ${
+                            material.utpResponsable ?: "UTP"
+                        }",
+                        color = Gris
+                    )
+
+                    if (vm.procesandoId == null) {
+                        BotonSecundario("Publicar contenido") {
+                            vm.publicar(material.id)
+                        }
+                    }
+                }
+
+                if (vm.procesandoId == material.id) {
+                    CircularProgressIndicator()
+                    Text("Procesando solicitud...")
+                }
             }
         }
     }
 }
+

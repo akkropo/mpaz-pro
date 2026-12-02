@@ -13,6 +13,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Book
+import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Assessment
@@ -72,13 +73,17 @@ fun AppNavegacion(
         "ESTUDIANTE" -> listOf(
             OpcionBarra("Inicio", "estudiante", Icons.Default.Home),
             OpcionBarra("Aprender", "unidad", Icons.Default.Book),
+            OpcionBarra("Materiales", "materiales", Icons.Default.List),
             OpcionBarra("Progreso", "resultado", Icons.Default.Star)
         )
+
         "DOCENTE" -> listOf(
             OpcionBarra("Inicio", "docente", Icons.Default.Home),
             OpcionBarra("Asignar", "asignar", Icons.Default.Edit),
+            OpcionBarra("Material", "crearMaterialDocente", Icons.Default.Book),
             OpcionBarra("Informes", "informes", Icons.Default.Assessment)
         )
+
         "UTP" -> listOf(
             OpcionBarra("Inicio", "utp", Icons.Default.Home),
             OpcionBarra("Contenido", "contenido", Icons.Default.Edit),
@@ -162,18 +167,25 @@ fun AppNavegacion(
                 PantallaRegistroInicialUTP(usuariosViewModel) { navController.popBackStack() }
             }
 
+
             composable("estudiante") {
                 SoloRol(usuarioSesion?.rol, "ESTUDIANTE", ::cerrarSesion) {
                     PantallaEstudiante(
                         nombre = usuarioSesion?.nombre.orEmpty(),
+
+                        idEstudiante = usuarioSesion?.id?.let { "EST-$it" }.orEmpty(),
+                        cursoEstudiante = "1A",
+
                         onAsignatura = { seleccion ->
                             sesionViewModel.seleccionarAsignatura(seleccion)
                             navController.navigate("unidad")
                         },
+
                         onSalir = ::cerrarSesion
                     )
                 }
             }
+
             composable("unidad",
                 enterTransition = {
                     slideIntoContainer(
@@ -209,6 +221,11 @@ fun AppNavegacion(
                     )
                 }
             }
+            composable("materiales") {
+                SoloRol(usuarioSesion?.rol, "ESTUDIANTE", ::cerrarSesion) {
+                    MaterialesScreen(onVolver = { navController.popBackStack() })
+                }
+            }
             composable("resultado") {
                 SoloRol(usuarioSesion?.rol, "ESTUDIANTE", ::cerrarSesion) {
                     PantallaResultado(
@@ -236,11 +253,25 @@ fun AppNavegacion(
                     PantallaAlumnos(docenteViewModel) { navController.popBackStack() }
                 }
             }
+
             composable("asignar") {
                 SoloRol(usuarioSesion?.rol, "DOCENTE", ::cerrarSesion) {
-                    PantallaAsignar { navController.popBackStack() }
+                    PantallaAsignar {
+                        navController.popBackStack()
+                    }
                 }
             }
+
+
+            composable("crearMaterialDocente") {
+                SoloRol(usuarioSesion?.rol, "DOCENTE", ::cerrarSesion) {
+                    PantallaCrearMaterialDocente(
+                        autor = usuarioSesion?.nombre.orEmpty(),
+                        onVolver = { navController.popBackStack() }
+                    )
+                }
+            }
+
             composable("informes") {
                 SoloRol(usuarioSesion?.rol, "DOCENTE", ::cerrarSesion) {
                     PantallaInformes { navController.popBackStack() }
@@ -268,11 +299,16 @@ fun AppNavegacion(
                     PantallaContenido { navController.popBackStack() }
                 }
             }
+
             composable("revision") {
                 SoloRol(usuarioSesion?.rol, "UTP", ::cerrarSesion) {
-                    PantallaRevision { navController.popBackStack() }
+                    PantallaRevision(
+                        onVolver = { navController.popBackStack() },
+                        nombreUTP = usuarioSesion?.nombre.orEmpty()
+                    )
                 }
             }
+
             composable("usuarios") {
                 SoloRol(usuarioSesion?.rol, "UTP", ::cerrarSesion) {
                     PantallaGestionUsuarios(usuariosViewModel) { navController.popBackStack() }
