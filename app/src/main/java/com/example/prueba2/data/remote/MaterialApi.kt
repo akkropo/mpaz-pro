@@ -67,8 +67,10 @@ interface MaterialApi {
 
 object ClienteApi {
 
+
     private val retrofit = Retrofit.Builder()
         .baseUrl("http://127.0.0.1:8080/")
+        .client(SesionApi.clienteConToken)
         .addConverterFactory(GsonConverterFactory.create())
         .build()
 

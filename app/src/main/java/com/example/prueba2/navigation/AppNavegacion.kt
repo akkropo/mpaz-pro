@@ -39,6 +39,7 @@ import com.example.prueba2.model.*
 import com.example.prueba2.viewmodel.*
 import com.example.prueba2.ui.screens.*
 import kotlinx.coroutines.launch
+import com.example.prueba2.data.remote.SesionApi
 
 @Composable
 fun AppNavegacion(
@@ -50,13 +51,21 @@ fun AppNavegacion(
     val usuarioSesion = sesionViewModel.usuarioSesion
     val asignatura = sesionViewModel.asignatura
 
+
     fun cerrarSesion() {
+        SesionApi.token = null
+        SesionApi.curso = null
+
         sesionViewModel.cerrarSesion()
+
         navController.navigate("login") {
-            popUpTo(navController.graph.id) { inclusive = true }
+            popUpTo(navController.graph.id) {
+                inclusive = true
+            }
             launchSingleTop = true
         }
     }
+
 
     val entradaActual by navController.currentBackStackEntryAsState()
     val rutaActual = entradaActual?.destination?.route
@@ -272,11 +281,15 @@ fun AppNavegacion(
                 }
             }
 
+
             composable("informes") {
                 SoloRol(usuarioSesion?.rol, "DOCENTE", ::cerrarSesion) {
-                    PantallaInformes { navController.popBackStack() }
+                    PantallaInformes(
+                        onVolver = { navController.popBackStack() }
+                    )
                 }
             }
+
             composable("utp") {
                 SoloRol(usuarioSesion?.rol, "UTP", ::cerrarSesion) {
                     PantallaUTP(
@@ -294,11 +307,22 @@ fun AppNavegacion(
                     PantallaAsignaturasUTP { navController.popBackStack() }
                 }
             }
+
             composable("contenido") {
-                SoloRol(usuarioSesion?.rol, "UTP", ::cerrarSesion) {
-                    PantallaContenido { navController.popBackStack() }
+                SoloRol(
+                    usuarioSesion?.rol,
+                    "UTP",
+                    ::cerrarSesion
+                ) {
+                    PantallaContenidoUtpReal(
+                        nombreUTP = usuarioSesion?.nombre.orEmpty(),
+                        onVolver = {
+                            navController.popBackStack()
+                        }
+                    )
                 }
             }
+
 
             composable("revision") {
                 SoloRol(usuarioSesion?.rol, "UTP", ::cerrarSesion) {
