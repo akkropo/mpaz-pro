@@ -4,12 +4,7 @@ import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Book
@@ -22,24 +17,16 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.example.prueba2.data.Usuario
 import com.example.prueba2.ui.components.*
-import com.example.prueba2.model.*
 import com.example.prueba2.viewmodel.*
 import com.example.prueba2.ui.screens.*
-import kotlinx.coroutines.launch
 import com.example.prueba2.data.remote.SesionApi
+import androidx.compose.ui.unit.dp
 
 @Composable
 fun AppNavegacion(
@@ -89,7 +76,7 @@ fun AppNavegacion(
         "DOCENTE" -> listOf(
             OpcionBarra("Inicio", "docente", Icons.Default.Home),
             OpcionBarra("Asignar", "asignar", Icons.Default.Edit),
-            OpcionBarra("Material", "crearMaterialDocente", Icons.Default.Book),
+            OpcionBarra("Material", "catalogoDocente", Icons.Default.Book),
             OpcionBarra("Informes", "informes", Icons.Default.Assessment)
         )
 
@@ -122,6 +109,7 @@ fun AppNavegacion(
                             val rutaMarcada = when (rutaActual) {
                                 "actividades", "prueba" -> "unidad"
                                 "usuarios", "asignaturasUTP" -> "utp"
+                                "crearMaterialDocente" -> "catalogoDocente"
                                 else -> rutaActual
                             }
                             BotonBarraMPAZ(
@@ -272,9 +260,21 @@ fun AppNavegacion(
             }
 
 
+            // Nuevo flujo curricular para crear materiales.
+            composable("catalogoDocente") {
+                SoloRol(usuarioSesion?.rol, "DOCENTE", ::cerrarSesion) {
+                    FlujoCatalogoDocente(
+                        autor = usuarioSesion?.nombre.orEmpty(),
+                        onVolver = { navController.popBackStack() }
+                    )
+                }
+            }
+
+            // Compatibilidad con navegación que apuntaba a la ruta anterior.
+            // También exige seleccionar asignatura y unidad.
             composable("crearMaterialDocente") {
                 SoloRol(usuarioSesion?.rol, "DOCENTE", ::cerrarSesion) {
-                    PantallaCrearMaterialDocente(
+                    FlujoCatalogoDocente(
                         autor = usuarioSesion?.nombre.orEmpty(),
                         onVolver = { navController.popBackStack() }
                     )
@@ -341,3 +341,4 @@ fun AppNavegacion(
         }
     }
 }
+

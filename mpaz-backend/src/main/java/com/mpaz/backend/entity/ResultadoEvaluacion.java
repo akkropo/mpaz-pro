@@ -15,6 +15,10 @@ public class ResultadoEvaluacion {
     @Column(name = "estudiante_id", nullable = false)
     private String estudianteId;
 
+    // Nueva relación con usuarios_backend.id
+    @Column(name = "estudiante_usuario_id")
+    private Long estudianteUsuarioId;
+
     @Column(nullable = false)
     private String curso;
 
@@ -54,21 +58,63 @@ public class ResultadoEvaluacion {
         this.totalPreguntas = totalPreguntas;
         this.respuestasCorrectas = respuestasCorrectas;
         this.intento = intento;
+
         this.porcentaje = Math.round(
                 respuestasCorrectas * 10000.0 / totalPreguntas
         ) / 100.0;
+
         this.fechaRealizacion = LocalDateTime.now();
     }
 
-    public Long getId() { return id; }
-    public String getEstudianteId() { return estudianteId; }
-    public String getCurso() { return curso; }
-    public String getAsignatura() { return asignatura; }
-    public String getUnidad() { return unidad; }
-    public String getObjetivoAprendizaje() { return objetivoAprendizaje; }
-    public int getTotalPreguntas() { return totalPreguntas; }
-    public int getRespuestasCorrectas() { return respuestasCorrectas; }
-    public double getPorcentaje() { return porcentaje; }
-    public int getIntento() { return intento; }
-    public LocalDateTime getFechaRealizacion() { return fechaRealizacion; }
+    public Long getId() {
+        return id;
+    }
+
+    public String getEstudianteId() {
+        return estudianteId;
+    }
+
+    public Long getEstudianteUsuarioId() {
+        return estudianteUsuarioId;
+    }
+
+    public void setEstudianteUsuarioId(Long id) {
+        this.estudianteUsuarioId = id;
+    }
+
+    public String getCurso() {
+        return curso;
+    }
+
+    public String getAsignatura() {
+        return asignatura;
+    }
+
+    public String getUnidad() {
+        return unidad;
+    }
+
+    public String getObjetivoAprendizaje() {
+        return objetivoAprendizaje;
+    }
+
+    public int getTotalPreguntas() {
+        return totalPreguntas;
+    }
+
+    public int getRespuestasCorrectas() {
+        return respuestasCorrectas;
+    }
+
+    public double getPorcentaje() {
+        return porcentaje;
+    }
+
+    public int getIntento() {
+        return intento;
+    }
+
+    public LocalDateTime getFechaRealizacion() {
+        return fechaRealizacion;
+    }
 }
