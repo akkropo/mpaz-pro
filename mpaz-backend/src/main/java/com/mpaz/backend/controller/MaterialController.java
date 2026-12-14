@@ -7,6 +7,10 @@ import com.mpaz.backend.service.MaterialService;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+
+
 @RestController
 @RequestMapping("/api/materiales")
 public class MaterialController {
@@ -17,11 +21,18 @@ public class MaterialController {
         this.service = service;
     }
 
+
     @PostMapping
-    public MaterialEducativo crear(
-            @RequestBody MaterialEducativo material) {
-        return service.crear(material);
+    public ResponseEntity<MaterialEducativo> crear(
+            @RequestBody MaterialEducativo datos) {
+
+        MaterialEducativo materialCreado = service.crear(datos);
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(materialCreado);
     }
+
 
     @GetMapping
     public List<MaterialEducativo> listar() {

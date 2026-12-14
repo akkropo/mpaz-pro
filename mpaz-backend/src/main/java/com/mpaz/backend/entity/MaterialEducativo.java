@@ -15,6 +15,10 @@ public class MaterialEducativo {
     private String curso;
     private String asignatura;
     private String unidad;
+
+    @Column(name = "unidad_id")
+    private Long unidadId;
+
     private String codigoObjetivo;
     private String objetivoAprendizaje;
     private String titulo;
@@ -42,6 +46,15 @@ public class MaterialEducativo {
 
     public String getUnidad() { return unidad; }
     public void setUnidad(String valor) { unidad = valor; }
+
+    public Long getUnidadId() {
+        return unidadId;
+    }
+
+    public void setUnidadId(Long unidadId) {
+        this.unidadId = unidadId;
+    }
+
 
     public String getCodigoObjetivo() { return codigoObjetivo; }
     public void setCodigoObjetivo(String valor) { codigoObjetivo = valor; }
